@@ -27,6 +27,7 @@ def id2name(response: dict[str, str]) -> pd.DataFrame:
 
 def id2path(df: pd.DataFrame) -> pd.DataFrame:
     ids = df['id'].values.tolist()
+    id_to_row = {row['id']: row for _, row in df.iterrows()}
     paths = [] # term paths
 
     for _, term in df.iterrows():
@@ -35,7 +36,7 @@ def id2path(df: pd.DataFrame) -> pd.DataFrame:
         parentName = term['parentName']
         while parentId != "": # O(max path length)
             path = parentName+"\\"+path # prepend parent name to term name to construct the term path
-            parent = df[df['id'] == parentId].iloc[0] # the parent exists and is unique
+            parent = id_to_row[parentId] # the parent exists and is unique
             parentId = parent['parentId'] # update parent ID
             parentName = parent['parentName'] # update parent name
         paths.append(path)
